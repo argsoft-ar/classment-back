@@ -18,7 +18,21 @@ import { enrollmentValidationService } from "./enrollment-validation.service";
 
 const offeringInclude = {
   period: true,
-  subject: { select: { id: true, name: true, yearLevel: true, studyPlanId: true } },
+  subject: {
+    select: {
+      id: true,
+      name: true,
+      yearLevel: true,
+      studyPlanId: true,
+      studyPlan: {
+        select: {
+          code: true,
+          year: true,
+          career: { select: { id: true, name: true } },
+        },
+      },
+    },
+  },
   teacher: { select: { id: true, firstName: true, lastName: true, email: true } },
   _count: { select: { enrollments: { where: { status: { in: ["ACTIVA", "CERRADA"] } } } } },
 } satisfies Prisma.OfferingInclude;

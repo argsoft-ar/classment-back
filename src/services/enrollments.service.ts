@@ -11,7 +11,19 @@ const enrollmentInclude = {
   offering: {
     include: {
       period: true,
-      subject: { select: { id: true, name: true, yearLevel: true } },
+      subject: {
+        select: {
+          id: true,
+          name: true,
+          yearLevel: true,
+          studyPlan: {
+            select: {
+              code: true,
+              career: { select: { id: true, name: true } },
+            },
+          },
+        },
+      },
       teacher: { select: { id: true, firstName: true, lastName: true } },
     },
   },

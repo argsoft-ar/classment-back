@@ -14,6 +14,20 @@ const subjectBrief = {
     id,
     name: { type: "string", example: "Programación I" },
     yearLevel: { type: "integer", example: 1 },
+    studyPlan: {
+      type: "object",
+      properties: {
+        code: { type: "string", example: "RES-2432/09" },
+        year: { type: "integer", example: 2009 },
+        career: {
+          type: "object",
+          properties: {
+            id,
+            name: { type: "string", example: "Profesorado de Educación Física" },
+          },
+        },
+      },
+    },
   },
 };
 
