@@ -12,6 +12,23 @@ export const usersPaths = {
       responses: { 200: ok("Usuario actual", "User"), 401: err("Unauthorized") },
     },
   },
+  "/users/me/password": {
+    patch: {
+      tags: ["Users"],
+      summary: "Cambiar la contraseña propia",
+      description:
+        "Valida la contraseña actual, actualiza la clave, incrementa tokenVersion (revocando otras sesiones abiertas) y devuelve un nuevo JWT renovado para la sesión actual. Rate limit: 10 intentos / 15 min por IP + usuario.",
+      security: bearer,
+      "x-roles": ["SuperAdmin", "Directivo", "Docente", "Alumno"],
+      requestBody: jsonBody("ChangeOwnPasswordBody"),
+      responses: {
+        200: ok("Contraseña actualizada", "ChangeOwnPasswordData"),
+        400: err("ValidationError"),
+        401: err("Unauthorized"),
+        429: err("TooManyRequests"),
+      },
+    },
+  },
   "/users": {
     get: {
       tags: ["Users"],

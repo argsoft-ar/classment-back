@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildLoginRateLimitKey } from "./rate-limit.utils";
+import {
+  buildLoginRateLimitKey,
+  buildPasswordChangeRateLimitKey,
+} from "./rate-limit.utils";
 
 describe("buildLoginRateLimitKey", () => {
   it("combines the ip key with the lowercased, trimmed email", () => {
@@ -23,5 +26,16 @@ describe("buildLoginRateLimitKey", () => {
   it("caps the email part to avoid unbounded keys", () => {
     const key = buildLoginRateLimitKey("1.2.3.4", { email: "a".repeat(10_000) });
     expect(key.length).toBe("1.2.3.4|".length + 254);
+  });
+});
+
+describe("buildPasswordChangeRateLimitKey", () => {
+  it("namespaces password change keys separately from login keys", () => {
+    expect(buildPasswordChangeRateLimitKey("1.2.3.4", "clx123")).toBe("pw|1.2.3.4|clx123");
+  });
+
+  it("handles missing or padded userIds safely", () => {
+    expect(buildPasswordChangeRateLimitKey("::1", undefined)).toBe("pw|::1|");
+    expect(buildPasswordChangeRateLimitKey("::1", "  clx123  ")).toBe("pw|::1|clx123");
   });
 });

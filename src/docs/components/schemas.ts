@@ -115,6 +115,7 @@ export const componentSchemas = {
       lastName: { type: "string", example: "Fernández" },
       role: roleEnum,
       status: statusEnum,
+      taughtOfferingsCount: { type: "integer", example: 3 },
       careers: {
         type: "array",
         items: {
@@ -157,6 +158,21 @@ export const componentSchemas = {
       lastName: { type: "string", maxLength: 120 },
       password: { type: "string", minLength: 8, maxLength: 72 },
       status: statusEnum,
+    },
+  },
+  ChangeOwnPasswordBody: {
+    type: "object",
+    required: ["currentPassword", "newPassword"],
+    additionalProperties: false,
+    properties: {
+      currentPassword: { type: "string", minLength: 1, maxLength: 72 },
+      newPassword: { type: "string", minLength: 8, maxLength: 72 },
+    },
+  },
+  ChangeOwnPasswordData: {
+    type: "object",
+    properties: {
+      token: { type: "string", example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
     },
   },
 

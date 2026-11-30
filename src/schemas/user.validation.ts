@@ -56,6 +56,18 @@ export const listUsersQuerySchema = z.object({
   careerId: cuid.optional(),
 });
 
+export const changeOwnPasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1).max(LIMITS.PASSWORD),
+    newPassword: passwordString,
+  })
+  .strict()
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: "New password must be different from current password",
+    path: ["newPassword"],
+  });
+
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
+export type ChangeOwnPasswordInput = z.infer<typeof changeOwnPasswordSchema>;

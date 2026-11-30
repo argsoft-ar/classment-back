@@ -27,6 +27,7 @@ npm test                             # tests del motor de correlatividades + uti
 | `JWT_EXPIRES_IN` | `8h` | Vigencia del token (formato `jsonwebtoken`, ej. `8h`, `30m`). |
 | `BCRYPT_ROUNDS` | `12` | |
 | `CORS_ORIGINS` | `http://localhost:5173` | Orígenes permitidos, separados por coma. Otros orígenes no reciben `Access-Control-Allow-Origin`. |
+| `TRUST_PROXY` | `false` (`0`) | Cantidad exacta de saltos de reverse proxy (ej. `1` detrás de Render/Nginx). Rechaza `"true"` para evitar spoofing de `X-Forwarded-For`. |
 | `LOGIN_RATE_LIMIT_MAX` | `10` | Intentos de login permitidos por ventana (IP + email). |
 | `LOGIN_RATE_LIMIT_WINDOW_MS` | `900000` | Ventana del rate limit de login (15 min). |
 | `ALLOW_DEMO_SEED` | — | Solo para forzar el seed demo con `NODE_ENV=production` (`true`). **Borra todos los datos.** |

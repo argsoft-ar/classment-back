@@ -12,3 +12,12 @@ export function buildLoginRateLimitKey(ipKey: string, body: unknown): string {
   }
   return `${ipKey}|${email}`;
 }
+
+/** Rate-limit bucket for self-service password change attempts: client IP key + userId. */
+export function buildPasswordChangeRateLimitKey(
+  ipKey: string,
+  userId: string | undefined,
+): string {
+  const normalizedUser = typeof userId === "string" ? userId.trim().slice(0, 64) : "";
+  return `pw|${ipKey}|${normalizedUser}`;
+}

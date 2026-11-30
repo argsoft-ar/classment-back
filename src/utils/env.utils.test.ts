@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MIN_JWT_SECRET_LENGTH, parseCorsOrigins, validateJwtSecret } from "./env.utils";
+import {
+  MAX_TRUST_PROXY_HOPS,
+  MIN_JWT_SECRET_LENGTH,
+  parseCorsOrigins,
+  parseTrustProxy,
+  validateJwtSecret,
+} from "./env.utils";
 
 describe("validateJwtSecret", () => {
   it("rejects the documented placeholder", () => {
@@ -36,5 +42,30 @@ describe("parseCorsOrigins", () => {
   it("uses the fallback when unset or blank", () => {
     expect(parseCorsOrigins(undefined, "http://localhost:5173")).toEqual(["http://localhost:5173"]);
     expect(parseCorsOrigins("   ", "http://localhost:5173")).toEqual(["http://localhost:5173"]);
+  });
+});
+
+describe("parseTrustProxy", () => {
+  it("disables trust proxy when unset, blank, false or 0", () => {
+    expect(parseTrustProxy(undefined)).toBe(false);
+    expect(parseTrustProxy("")).toBe(false);
+    expect(parseTrustProxy("   ")).toBe(false);
+    expect(parseTrustProxy("false")).toBe(false);
+    expect(parseTrustProxy("FALSE")).toBe(false);
+    expect(parseTrustProxy("0")).toBe(false);
+  });
+
+  it("parses valid positive integer hop counts", () => {
+    expect(parseTrustProxy("1")).toBe(1);
+    expect(parseTrustProxy(" 2 ")).toBe(2);
+    expect(parseTrustProxy(String(MAX_TRUST_PROXY_HOPS))).toBe(MAX_TRUST_PROXY_HOPS);
+  });
+
+  it("rejects wildcard true, negative, decimal, out-of-range, and non-numeric values", () => {
+    expect(() => parseTrustProxy("true")).toThrow(/TRUST_PROXY/);
+    expect(() => parseTrustProxy("-1")).toThrow(/TRUST_PROXY/);
+    expect(() => parseTrustProxy("1.5")).toThrow(/TRUST_PROXY/);
+    expect(() => parseTrustProxy(String(MAX_TRUST_PROXY_HOPS + 1))).toThrow(/TRUST_PROXY/);
+    expect(() => parseTrustProxy("loopback")).toThrow(/TRUST_PROXY/);
   });
 });

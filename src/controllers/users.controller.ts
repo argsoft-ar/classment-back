@@ -23,6 +23,15 @@ export const usersController = {
     }
   },
 
+  async changeOwnPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await usersService.changeOwnPassword(requireUser(req.user), req.body);
+      sendSuccess(res, result, "Password updated");
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async findById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       const user = await usersService.findById(req.params["id"] as string);

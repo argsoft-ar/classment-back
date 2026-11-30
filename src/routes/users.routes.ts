@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { usersController } from "../controllers/users.controller";
 import { authMiddleware } from "../middlewares/auth.middleware";
+import { passwordChangeRateLimiter } from "../middlewares/rate-limit.middleware";
 import { rbacMiddleware } from "../middlewares/rbac.middleware";
 import {
   validateBody,
@@ -8,6 +9,7 @@ import {
   validateQuery,
 } from "../middlewares/validation.middleware";
 import {
+  changeOwnPasswordSchema,
   createUserSchema,
   listUsersQuerySchema,
   updateUserSchema,
@@ -20,6 +22,14 @@ const router = Router();
 router.use(authMiddleware);
 
 router.get("/me", rbacMiddleware(...ALL_ROLES), usersController.me);
+
+router.patch(
+  "/me/password",
+  rbacMiddleware(...ALL_ROLES),
+  passwordChangeRateLimiter,
+  validateBody(changeOwnPasswordSchema),
+  usersController.changeOwnPassword,
+);
 
 router.get(
   "/",

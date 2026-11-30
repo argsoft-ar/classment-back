@@ -1,11 +1,13 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma";
-import { hashPassword } from "../utils/hash.utils";
+import { comparePasswordConstantTime, hashPassword } from "../utils/hash.utils";
+import { signToken } from "../utils/jwt.utils";
 import { AppError } from "../middlewares/error.middleware";
-import { IUserPublic } from "../interfaces/user.interface";
+import { IChangePasswordResult, IUserPublic } from "../interfaces/user.interface";
 import { JwtPayload } from "../types/common.types";
 import { RoleLevel } from "../types/rbac.types";
 import {
+  ChangeOwnPasswordInput,
   CreateUserInput,
   ListUsersQuery,
   UpdateUserInput,
@@ -21,6 +23,9 @@ const userSelect = {
   role: true,
   status: true,
   createdAt: true,
+  _count: {
+    select: { taughtOfferings: true },
+  },
   studentCareers: {
     select: {
       cohortYear: true,
@@ -47,6 +52,7 @@ function toPublic(user: UserWithCareers): IUserPublic {
     role: user.role,
     status: user.status,
     createdAt: user.createdAt,
+    taughtOfferingsCount: user._count.taughtOfferings,
     careers: user.studentCareers.map((sc) => ({
       studyPlanId: sc.studyPlan.id,
       studyPlanCode: sc.studyPlan.code,
@@ -137,6 +143,17 @@ export const usersService = {
       throw new AppError(422, "You cannot deactivate your own account");
     }
 
+    const uniquenessChecks: Prisma.UserWhereInput[] = [];
+    if (dto.email && dto.email !== target.email) uniquenessChecks.push({ email: dto.email });
+    if (dto.dni && dto.dni !== target.dni) uniquenessChecks.push({ dni: dto.dni });
+    if (uniquenessChecks.length > 0) {
+      const conflict = await prisma.user.findFirst({
+        where: { id: { not: id }, OR: uniquenessChecks },
+        select: { id: true },
+      });
+      if (conflict) throw new AppError(409, "A user with this email or DNI already exists");
+    }
+
     const { password, ...rest } = dto;
     const data: Prisma.UserUpdateInput = { ...rest };
     if (password) {
@@ -154,6 +171,40 @@ export const usersService = {
 
     const user = await prisma.user.update({ where: { id }, data, select: userSelect });
     return toPublic(user);
+  },
+
+  async changeOwnPassword(
+    actor: JwtPayload,
+    dto: ChangeOwnPasswordInput,
+  ): Promise<IChangePasswordResult> {
+    const user = await prisma.user.findUnique({ where: { id: actor.userId } });
+    if (!user || user.status !== "ACTIVE") {
+      throw new AppError(401, "Invalid or expired token");
+    }
+
+    const passwordOk = await comparePasswordConstantTime(dto.currentPassword, user.password);
+    if (!passwordOk) {
+      throw new AppError(400, "Current password is incorrect");
+    }
+
+    const nextPassword = await hashPassword(dto.newPassword);
+    const updated = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        password: nextPassword,
+        tokenVersion: { increment: 1 },
+      },
+      select: { id: true, role: true, email: true, tokenVersion: true },
+    });
+
+    const token = signToken({
+      userId: updated.id,
+      role: updated.role,
+      email: updated.email,
+      tv: updated.tokenVersion,
+    });
+
+    return { token };
   },
 
   async deactivate(id: string, actor: JwtPayload): Promise<void> {

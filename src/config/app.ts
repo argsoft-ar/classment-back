@@ -10,9 +10,11 @@ import { env } from "./env";
 export function createApp(): Application {
   const app = express();
 
-  // NOTE: `trust proxy` is intentionally NOT enabled. When deployed behind a reverse proxy / load
-  // balancer, set it to the exact number of hops (e.g. app.set("trust proxy", 1)) so req.ip — and
-  // therefore the login rate limiter — sees the real client address. See README.
+  // Configure Express `trust proxy` strictly by exact hop count (via TRUST_PROXY env var;
+  // disabled by default in local dev, set to 1 behind a single reverse proxy like Render/Nginx).
+  if (env.TRUST_PROXY !== false) {
+    app.set("trust proxy", env.TRUST_PROXY);
+  }
   app.disable("x-powered-by");
   app.use(helmet());
   const allowAllOrigins = env.CORS_ORIGINS.includes("*");

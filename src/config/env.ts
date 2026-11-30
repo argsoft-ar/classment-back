@@ -1,5 +1,5 @@
 import dotenv from "dotenv";
-import { parseCorsOrigins, validateJwtSecret } from "../utils/env.utils";
+import { parseCorsOrigins, parseTrustProxy, validateJwtSecret } from "../utils/env.utils";
 
 dotenv.config();
 
@@ -24,6 +24,7 @@ export const env = {
   JWT_AUDIENCE: "classment-web",
   BCRYPT_ROUNDS: parseInt(process.env["BCRYPT_ROUNDS"] ?? "12", 10),
   CORS_ORIGINS: parseCorsOrigins(process.env["CORS_ORIGINS"], "http://localhost:5173"),
+  TRUST_PROXY: parseTrustProxy(process.env["TRUST_PROXY"]),
   LOGIN_RATE_LIMIT_MAX: parseInt(process.env["LOGIN_RATE_LIMIT_MAX"] ?? "10", 10),
   LOGIN_RATE_LIMIT_WINDOW_MS: parseInt(
     process.env["LOGIN_RATE_LIMIT_WINDOW_MS"] ?? String(15 * 60 * 1000),

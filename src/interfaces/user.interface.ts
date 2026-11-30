@@ -18,7 +18,12 @@ export interface IUserPublic {
   role: UserRoleValue;
   status: UserStatusValue;
   careers: IUserCareer[];
+  taughtOfferingsCount: number;
   createdAt: Date;
+}
+
+export interface IChangePasswordResult {
+  token: string;
 }
 
 export interface ILoginResult {
