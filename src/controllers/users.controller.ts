@@ -71,4 +71,18 @@ export const usersController = {
       next(err);
     }
   },
+
+  async importStudents(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const result = await usersService.importStudents(req.body);
+      sendSuccess(
+        res,
+        result,
+        result.dryRun ? "Validation completed" : "Students imported",
+        result.dryRun || result.createdCount === 0 ? 200 : 201,
+      );
+    } catch (err) {
+      next(err);
+    }
+  },
 };

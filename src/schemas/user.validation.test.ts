@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { loginSchema } from "./auth.validation";
 import {
   changeOwnPasswordSchema,
   createUserSchema,
@@ -78,5 +79,22 @@ describe("createUserSchema & updateUserSchema", () => {
     expect(updateUserSchema.safeParse({}).success).toBe(false);
     expect(updateUserSchema.safeParse({ status: "INACTIVE" }).success).toBe(true);
     expect(updateUserSchema.safeParse({ password: "NewPassword1!" }).success).toBe(true);
+  });
+
+  it("trims and lowercases emails across login, create and update schemas", () => {
+    const login = loginSchema.parse({ email: "  Alumno1@Classment.DEMO ", password: "x" });
+    expect(login.email).toBe("alumno1@classment.demo");
+
+    const created = createUserSchema.parse({
+      email: "  Docente.Nuevo@Instituto.EDU.AR ",
+      dni: "30555666",
+      firstName: "Ana",
+      lastName: "Silva",
+      role: "Docente",
+    });
+    expect(created.email).toBe("docente.nuevo@instituto.edu.ar");
+
+    const updated = updateUserSchema.parse({ email: " EDITADO@Demo.AR " });
+    expect(updated.email).toBe("editado@demo.ar");
   });
 });

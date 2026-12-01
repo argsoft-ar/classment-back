@@ -1,3 +1,5 @@
+import { StudentImportRowResult, StudentImportSummary } from "../domain/student-import";
+
 export type UserRoleValue = "SuperAdmin" | "Directivo" | "Docente" | "Alumno";
 export type UserStatusValue = "INVITED" | "ACTIVE" | "INACTIVE";
 
@@ -24,6 +26,16 @@ export interface IUserPublic {
 
 export interface IChangePasswordResult {
   token: string;
+}
+
+export interface IStudentImportResult {
+  dryRun: boolean;
+  careerId: string;
+  studyPlanCode: string;
+  createdCount: number;
+  skippedCount: number;
+  summary: StudentImportSummary;
+  rows: StudentImportRowResult[];
 }
 
 export interface ILoginResult {

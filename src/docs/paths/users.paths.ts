@@ -59,6 +59,24 @@ export const usersPaths = {
       },
     },
   },
+  "/users/students/import": {
+    post: {
+      tags: ["Users"],
+      summary: "Validar o importar alumnos masivamente (CSV)",
+      description:
+        "Evalúa formato, duplicados en el lote y duplicados en base de datos. Con `dryRun: true` devuelve la previsualización sin insertar; con `dryRun: false` inserta las filas válidas en una transacción y omite las inválidas/duplicadas.",
+      security: bearer,
+      "x-roles": admin,
+      requestBody: jsonBody("ImportStudentsBody"),
+      responses: {
+        200: ok("Resultado de validación / importación", "ImportStudentsResult"),
+        201: ok("Alumnos importados", "ImportStudentsResult"),
+        400: err("ValidationError"),
+        ...authErrors,
+        404: err("NotFound"),
+      },
+    },
+  },
   "/users/{id}": {
     get: {
       tags: ["Users"],

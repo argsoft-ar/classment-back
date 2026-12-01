@@ -11,6 +11,7 @@ import {
 import {
   changeOwnPasswordSchema,
   createUserSchema,
+  importStudentsSchema,
   listUsersQuerySchema,
   updateUserSchema,
 } from "../schemas/user.validation";
@@ -43,6 +44,13 @@ router.post(
   rbacMiddleware(...ADMIN_ROLES),
   validateBody(createUserSchema),
   usersController.create,
+);
+
+router.post(
+  "/students/import",
+  rbacMiddleware(...ADMIN_ROLES),
+  validateBody(importStudentsSchema),
+  usersController.importStudents,
 );
 
 router.get(

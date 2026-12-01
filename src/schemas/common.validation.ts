@@ -15,7 +15,7 @@ export const LIMITS = {
 
 export const cuid = z.string().cuid();
 export const nameString = z.string().min(1).max(LIMITS.NAME);
-export const emailString = z.string().max(LIMITS.EMAIL).email();
+export const emailString = z.string().trim().toLowerCase().max(LIMITS.EMAIL).email();
 export const passwordString = z.string().min(8).max(LIMITS.PASSWORD);
 export const codeString = z.string().min(1).max(LIMITS.CODE);
 export const addressString = z.string().min(1).max(LIMITS.ADDRESS);

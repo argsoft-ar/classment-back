@@ -189,6 +189,73 @@ export const componentSchemas = {
       token: { type: "string", example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." },
     },
   },
+  ImportStudentsBody: {
+    type: "object",
+    required: ["careerId", "defaultCohortYear", "rows"],
+    additionalProperties: false,
+    properties: {
+      careerId: id,
+      defaultCohortYear: { type: "integer", minimum: 1990, maximum: 2100, example: 2026 },
+      initialPassword: { type: "string", minLength: 8, maxLength: 72, nullable: true },
+      dryRun: { type: "boolean", default: false },
+      rows: {
+        type: "array",
+        minItems: 1,
+        maxItems: 500,
+        items: {
+          type: "object",
+          required: ["rowNumber", "dni", "firstName", "lastName", "email"],
+          properties: {
+            rowNumber: { type: "integer", minimum: 1 },
+            dni: { type: "string" },
+            firstName: { type: "string" },
+            lastName: { type: "string" },
+            email: { type: "string" },
+            cohortYear: { type: "integer", nullable: true },
+          },
+        },
+      },
+    },
+  },
+  ImportStudentsResult: {
+    type: "object",
+    properties: {
+      dryRun: { type: "boolean" },
+      careerId: id,
+      studyPlanCode: { type: "string" },
+      createdCount: { type: "integer" },
+      skippedCount: { type: "integer" },
+      summary: {
+        type: "object",
+        properties: {
+          total: { type: "integer" },
+          valid: { type: "integer" },
+          invalid: { type: "integer" },
+          duplicateInFile: { type: "integer" },
+          duplicateInDb: { type: "integer" },
+        },
+      },
+      rows: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            rowNumber: { type: "integer" },
+            dni: { type: "string" },
+            firstName: { type: "string" },
+            lastName: { type: "string" },
+            email: { type: "string" },
+            cohortYear: { type: "integer" },
+            status: {
+              type: "string",
+              enum: ["VALID", "INVALID", "DUPLICATE_IN_FILE", "DUPLICATE_IN_DB"],
+            },
+            errors: { type: "array", items: { type: "string" } },
+          },
+        },
+      },
+    },
+  },
 
   // ── Career / Subject ────────────────────────────────────────────────
   Career: {

@@ -25,7 +25,7 @@ export function createApp(): Application {
       allowedHeaders: ["Content-Type", "Authorization"],
     }),
   );
-  app.use(express.json());
+  app.use(express.json({ limit: "256kb" }));
   app.use(express.urlencoded({ extended: true }));
 
   if (env.NODE_ENV !== "production") {

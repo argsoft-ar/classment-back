@@ -67,7 +67,29 @@ export const changeOwnPasswordSchema = z
     path: ["newPassword"],
   });
 
+export const studentImportRowSchema = z
+  .object({
+    rowNumber: z.number().int().min(1).max(10_000),
+    dni: z.string().max(LIMITS.CODE),
+    firstName: z.string().max(LIMITS.NAME),
+    lastName: z.string().max(LIMITS.NAME),
+    email: z.string().max(LIMITS.EMAIL),
+    cohortYear: z.number().int().nullable().optional(),
+  })
+  .strict();
+
+export const importStudentsSchema = z
+  .object({
+    careerId: cuid,
+    defaultCohortYear: z.number().int().min(1990).max(2100),
+    initialPassword: passwordString.nullable().optional(),
+    dryRun: z.boolean().default(false),
+    rows: z.array(studentImportRowSchema).min(1).max(500),
+  })
+  .strict();
+
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
 export type ChangeOwnPasswordInput = z.infer<typeof changeOwnPasswordSchema>;
+export type ImportStudentsInput = z.infer<typeof importStudentsSchema>;

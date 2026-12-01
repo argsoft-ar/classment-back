@@ -3,15 +3,25 @@ import { prisma } from "../config/prisma";
 import { comparePasswordConstantTime, hashPassword } from "../utils/hash.utils";
 import { signToken } from "../utils/jwt.utils";
 import { AppError } from "../middlewares/error.middleware";
-import { IChangePasswordResult, IUserPublic } from "../interfaces/user.interface";
+import {
+  IChangePasswordResult,
+  IStudentImportResult,
+  IUserPublic,
+} from "../interfaces/user.interface";
 import { JwtPayload } from "../types/common.types";
 import { RoleLevel } from "../types/rbac.types";
 import {
   ChangeOwnPasswordInput,
   CreateUserInput,
+  ImportStudentsInput,
   ListUsersQuery,
   UpdateUserInput,
 } from "../schemas/user.validation";
+import {
+  evaluateStudentImportRows,
+  normalizeImportDni,
+  normalizeImportEmail,
+} from "../domain/student-import";
 import { careersService } from "./careers.service";
 
 const userSelect = {
@@ -97,7 +107,9 @@ export const usersService = {
     assertCanManageRole(actor, dto.role);
 
     const existing = await prisma.user.findFirst({
-      where: { OR: [{ email: dto.email }, { dni: dto.dni }] },
+      where: {
+        OR: [{ email: { equals: dto.email, mode: "insensitive" } }, { dni: dto.dni }],
+      },
     });
     if (existing) throw new AppError(409, "A user with this email or DNI already exists");
 
@@ -144,7 +156,9 @@ export const usersService = {
     }
 
     const uniquenessChecks: Prisma.UserWhereInput[] = [];
-    if (dto.email && dto.email !== target.email) uniquenessChecks.push({ email: dto.email });
+    if (dto.email && dto.email.toLowerCase() !== target.email.toLowerCase()) {
+      uniquenessChecks.push({ email: { equals: dto.email, mode: "insensitive" } });
+    }
     if (dto.dni && dto.dni !== target.dni) uniquenessChecks.push({ dni: dto.dni });
     if (uniquenessChecks.length > 0) {
       const conflict = await prisma.user.findFirst({
@@ -218,5 +232,92 @@ export const usersService = {
       where: { id },
       data: { status: "INACTIVE", tokenVersion: { increment: 1 } },
     });
+  },
+
+  /** Validates (dryRun) or imports a batch of students for a career in a single transaction. */
+  async importStudents(dto: ImportStudentsInput): Promise<IStudentImportResult> {
+    const plan = await careersService.getActiveStudyPlan(dto.careerId);
+
+    const candidateDnis = [...new Set(dto.rows.map((r) => normalizeImportDni(r.dni)).filter(Boolean))];
+    const candidateEmails = [
+      ...new Set(dto.rows.map((r) => normalizeImportEmail(r.email)).filter(Boolean)),
+    ];
+
+    const whereClauses: Prisma.UserWhereInput[] = [];
+    if (candidateDnis.length > 0) whereClauses.push({ dni: { in: candidateDnis } });
+    if (candidateEmails.length > 0) {
+      whereClauses.push({ email: { in: candidateEmails, mode: "insensitive" } });
+    }
+
+    const existingUsers =
+      whereClauses.length > 0
+        ? await prisma.user.findMany({
+            where: { OR: whereClauses },
+            select: { dni: true, email: true },
+          })
+        : [];
+
+    const existingDnis = new Set(existingUsers.map((u) => u.dni));
+    const existingEmails = new Set(existingUsers.map((u) => u.email.toLowerCase()));
+
+    const evaluation = evaluateStudentImportRows(
+      dto.rows,
+      dto.defaultCohortYear,
+      existingDnis,
+      existingEmails,
+    );
+
+    if (dto.dryRun || evaluation.validRows.length === 0) {
+      return {
+        dryRun: dto.dryRun,
+        careerId: dto.careerId,
+        studyPlanCode: plan.code,
+        createdCount: 0,
+        skippedCount: evaluation.rows.length,
+        summary: evaluation.summary,
+        rows: evaluation.rows,
+      };
+    }
+
+    const hashedPassword = dto.initialPassword ? await hashPassword(dto.initialPassword) : null;
+    const initialStatus = hashedPassword ? "ACTIVE" : "INVITED";
+    const cohortByDni = new Map(evaluation.validRows.map((r) => [r.dni, r.cohortYear]));
+
+    await prisma.$transaction(async (tx) => {
+      await tx.user.createMany({
+        data: evaluation.validRows.map((r) => ({
+          dni: r.dni,
+          firstName: r.firstName,
+          lastName: r.lastName,
+          email: r.email,
+          role: "Alumno",
+          password: hashedPassword,
+          status: initialStatus,
+        })),
+      });
+
+      const createdUsers = await tx.user.findMany({
+        where: { dni: { in: evaluation.validRows.map((r) => r.dni) } },
+        select: { id: true, dni: true },
+      });
+
+      await tx.studentCareer.createMany({
+        data: createdUsers.map((u) => ({
+          studentId: u.id,
+          studyPlanId: plan.id,
+          cohortYear: cohortByDni.get(u.dni) ?? dto.defaultCohortYear,
+        })),
+      });
+    });
+
+    return {
+      dryRun: false,
+      careerId: dto.careerId,
+      studyPlanCode: plan.code,
+      createdCount: evaluation.validRows.length,
+      skippedCount: evaluation.rows.length - evaluation.validRows.length,
+      summary: evaluation.summary,
+      rows: evaluation.rows,
+    };
   },
 };
