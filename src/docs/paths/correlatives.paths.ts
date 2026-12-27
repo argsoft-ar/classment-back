@@ -8,7 +8,7 @@ export const correlativesPaths = {
       tags: ["Correlatives"],
       summary: "Correlatividades de una materia (requisitos y materias que la requieren)",
       security: bearer,
-      "x-roles": ["SuperAdmin", "Directivo", "Docente", "Alumno"],
+      "x-roles": ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"],
       parameters: [pathParam("subjectId")],
       responses: {
         200: ok("Correlatividades", "SubjectCorrelatives"),

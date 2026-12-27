@@ -6,6 +6,8 @@ export const createSubjectSchema = z
     careerId: cuid,
     name: nameString,
     yearLevel: z.number().int().min(1).max(10),
+    isPromotable: z.boolean().optional(),
+    defaultTeacherId: cuid.nullable().optional(),
   })
   .strict();
 
@@ -13,6 +15,8 @@ export const updateSubjectSchema = z
   .object({
     name: nameString,
     yearLevel: z.number().int().min(1).max(10),
+    isPromotable: z.boolean(),
+    defaultTeacherId: cuid.nullable(),
     isActive: z.boolean(),
   })
   .partial()

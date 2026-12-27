@@ -73,19 +73,43 @@ function toPublic(user: UserWithCareers): IUserPublic {
   };
 }
 
-/** Only SUPER_ADMIN may manage Directivo / SuperAdmin accounts. */
+/** Role hierarchy: SuperAdmin > Directivo > Preceptor > Alumno. */
 function assertCanManageRole(actor: JwtPayload, targetRole: string): void {
-  const privileged = targetRole === RoleLevel.DIRECTIVO || targetRole === RoleLevel.SUPER_ADMIN;
-  if (privileged && actor.role !== RoleLevel.SUPER_ADMIN) {
+  if (actor.role === RoleLevel.SUPER_ADMIN) return;
+
+  if (actor.role === RoleLevel.DIRECTIVO) {
+    if (
+      targetRole === RoleLevel.PRECEPTOR ||
+      targetRole === RoleLevel.DOCENTE ||
+      targetRole === RoleLevel.ALUMNO
+    ) {
+      return;
+    }
     throw new AppError(403, "Forbidden: only SuperAdmin can manage Directivo accounts");
   }
+
+  if (actor.role === RoleLevel.PRECEPTOR) {
+    if (targetRole === RoleLevel.ALUMNO) return;
+    throw new AppError(403, "Forbidden: Preceptor can only manage Alumno accounts");
+  }
+
+  throw new AppError(403, "Forbidden: insufficient permissions to manage users");
 }
 
 export const usersService = {
-  async findAll(query: ListUsersQuery): Promise<IUserPublic[]> {
+  async findAll(query: ListUsersQuery, actor: JwtPayload): Promise<IUserPublic[]> {
+    let roleFilter: Prisma.UserWhereInput["role"] = query.role;
+
+    if (actor.role === RoleLevel.PRECEPTOR) {
+      if (query.role && query.role !== RoleLevel.ALUMNO && query.role !== RoleLevel.DOCENTE) {
+        return [];
+      }
+      roleFilter = query.role ?? { in: [RoleLevel.ALUMNO, RoleLevel.DOCENTE] };
+    }
+
     const users = await prisma.user.findMany({
       where: {
-        role: query.role,
+        role: roleFilter,
         status: query.status,
         ...(query.careerId && {
           studentCareers: { some: { studyPlan: { careerId: query.careerId } } },
@@ -97,9 +121,17 @@ export const usersService = {
     return users.map(toPublic);
   },
 
-  async findById(id: string): Promise<IUserPublic> {
+  async findById(id: string, actor?: JwtPayload): Promise<IUserPublic> {
     const user = await prisma.user.findUnique({ where: { id }, select: userSelect });
     if (!user) throw new AppError(404, "User not found");
+    if (
+      actor?.role === RoleLevel.PRECEPTOR &&
+      user.id !== actor.userId &&
+      user.role !== RoleLevel.ALUMNO &&
+      user.role !== RoleLevel.DOCENTE
+    ) {
+      throw new AppError(403, "Forbidden: Preceptor can only access Alumno and Docente records");
+    }
     return toPublic(user);
   },
 

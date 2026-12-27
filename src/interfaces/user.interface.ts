@@ -1,6 +1,6 @@
 import { StudentImportRowResult, StudentImportSummary } from "../domain/student-import";
 
-export type UserRoleValue = "SuperAdmin" | "Directivo" | "Docente" | "Alumno";
+export type UserRoleValue = "SuperAdmin" | "Directivo" | "Preceptor" | "Docente" | "Alumno";
 export type UserStatusValue = "INVITED" | "ACTIVE" | "INACTIVE";
 
 export interface IUserCareer {

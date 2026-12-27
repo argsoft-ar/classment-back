@@ -1,7 +1,7 @@
 import { authErrors, bearer, err, jsonBody, ok, pathParam } from "./common";
 
 const admin = ["SuperAdmin", "Directivo"];
-const all = ["SuperAdmin", "Directivo", "Docente", "Alumno"];
+const all = ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"];
 
 export const careersPaths = {
   "/careers": {

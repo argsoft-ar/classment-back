@@ -6,11 +6,21 @@ export interface ICorrelativeSummary {
   requiredStatus: "REGULARIZADA" | "APROBADA";
 }
 
+export interface ISubjectTeacherSummary {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
 export interface ISubjectSummary {
   id: string;
   name: string;
   yearLevel: number;
   regime: "ANNUAL";
+  isPromotable: boolean;
+  defaultTeacherId: string | null;
+  defaultTeacher: ISubjectTeacherSummary | null;
   isActive: boolean;
   correlatives: ICorrelativeSummary[];
 }

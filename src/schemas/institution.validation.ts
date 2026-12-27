@@ -9,6 +9,7 @@ export const updateInstitutionSchema = z
     allowsPromotion: z.boolean(),
     passingGrade: z.number().int().min(1).max(10),
     promotionGrade: z.number().int().min(1).max(10).nullable(),
+    minAttendancePercent: z.number().int().min(0).max(100),
     validateFinalCorrelatives: z.boolean(),
   })
   .partial()

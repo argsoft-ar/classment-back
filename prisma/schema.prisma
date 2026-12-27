@@ -16,6 +16,7 @@ enum LevelType {
 enum UserRole {
   SuperAdmin
   Directivo
+  Preceptor
   Docente
   Alumno
 }
@@ -90,6 +91,7 @@ model Institution {
   allowsPromotion           Boolean   @default(false)
   passingGrade              Int       @default(4)
   promotionGrade            Int?
+  minAttendancePercent      Int       @default(80)
   validateFinalCorrelatives Boolean   @default(true)
   createdAt                 DateTime  @default(now())
   updatedAt                 DateTime  @updatedAt
@@ -113,6 +115,7 @@ model User {
   studentCareers  StudentCareer[]
   academicRecords AcademicRecord[]
   taughtOfferings Offering[]       @relation("OfferingTeacher")
+  defaultSubjects Subject[]        @relation("SubjectDefaultTeacher")
   enrollments     Enrollment[]
 
   @@index([role])
@@ -146,16 +149,19 @@ model StudyPlan {
 }
 
 model Subject {
-  id          String        @id @default(cuid())
-  studyPlanId String
-  name        String
-  yearLevel   Int
-  regime      SubjectRegime @default(ANNUAL)
-  isActive    Boolean       @default(true)
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  id               String        @id @default(cuid())
+  studyPlanId      String
+  name             String
+  yearLevel        Int
+  regime           SubjectRegime @default(ANNUAL)
+  isPromotable     Boolean       @default(false)
+  defaultTeacherId String?
+  isActive         Boolean       @default(true)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   studyPlan       StudyPlan         @relation(fields: [studyPlanId], references: [id], onDelete: Cascade)
+  defaultTeacher  User?             @relation("SubjectDefaultTeacher", fields: [defaultTeacherId], references: [id], onDelete: SetNull)
   correlatives    CorrelativeRule[] @relation("SubjectCorrelatives")
   requiredBy      CorrelativeRule[] @relation("RequiredSubject")
   academicRecords AcademicRecord[]
@@ -250,10 +256,13 @@ model Enrollment {
   id         String             @id @default(cuid())
   offeringId String
   studentId  String
-  modality   EnrollmentModality @default(REGULAR)
-  status     EnrollmentStatus   @default(ACTIVA)
-  grade      Decimal?           @db.Decimal(4, 2)
-  result     EnrollmentResult?
+  modality          EnrollmentModality @default(REGULAR)
+  status            EnrollmentStatus   @default(ACTIVA)
+  firstTermGrade    Decimal?           @db.Decimal(4, 2)
+  secondTermGrade   Decimal?           @db.Decimal(4, 2)
+  attendancePercent Int?
+  grade             Decimal?           @db.Decimal(4, 2)
+  result            EnrollmentResult?
   createdAt  DateTime           @default(now())
   updatedAt  DateTime           @updatedAt
 

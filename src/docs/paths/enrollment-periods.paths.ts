@@ -1,6 +1,6 @@
 import { authErrors, bearer, err, jsonBody, ok, pathParam, queryParam } from "./common";
 
-const admin = ["SuperAdmin", "Directivo"];
+const staff = ["SuperAdmin", "Directivo", "Preceptor"];
 
 export const enrollmentPeriodsPaths = {
   "/enrollment-periods/open": {
@@ -8,7 +8,7 @@ export const enrollmentPeriodsPaths = {
       tags: ["Enrollment Periods"],
       summary: "Períodos abiertos ahora (activos y dentro de [startsAt, endsAt])",
       security: bearer,
-      "x-roles": ["SuperAdmin", "Directivo", "Docente", "Alumno"],
+      "x-roles": ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"],
       responses: { 200: ok("Períodos abiertos", "EnrollmentPeriod", true), 401: err("Unauthorized") },
     },
   },
@@ -17,7 +17,7 @@ export const enrollmentPeriodsPaths = {
       tags: ["Enrollment Periods"],
       summary: "Listar períodos de inscripción",
       security: bearer,
-      "x-roles": admin,
+      "x-roles": staff,
       parameters: [
         queryParam("type", { type: "string", enum: ["CURSADA", "FINAL"] }),
         queryParam("academicYear", { type: "integer" }),
@@ -26,9 +26,9 @@ export const enrollmentPeriodsPaths = {
     },
     post: {
       tags: ["Enrollment Periods"],
-      summary: "Crear período (cursada o turno de final con 1° / 2° llamado)",
+      summary: "Crear período con apertura masiva de ofertas",
       security: bearer,
-      "x-roles": admin,
+      "x-roles": staff,
       requestBody: jsonBody("CreateEnrollmentPeriodBody"),
       responses: {
         201: ok("Período creado", "EnrollmentPeriod"),
@@ -42,7 +42,7 @@ export const enrollmentPeriodsPaths = {
       tags: ["Enrollment Periods"],
       summary: "Obtener período",
       security: bearer,
-      "x-roles": admin,
+      "x-roles": staff,
       parameters: [pathParam("id")],
       responses: { 200: ok("Período", "EnrollmentPeriod"), ...authErrors, 404: err("NotFound") },
     },
@@ -50,7 +50,7 @@ export const enrollmentPeriodsPaths = {
       tags: ["Enrollment Periods"],
       summary: "Actualizar período (fechas, nombre, activo)",
       security: bearer,
-      "x-roles": admin,
+      "x-roles": staff,
       parameters: [pathParam("id")],
       requestBody: jsonBody("UpdateEnrollmentPeriodBody"),
       responses: {
@@ -65,7 +65,7 @@ export const enrollmentPeriodsPaths = {
       tags: ["Enrollment Periods"],
       summary: "Eliminar período (solo si no tiene inscripciones)",
       security: bearer,
-      "x-roles": admin,
+      "x-roles": staff,
       parameters: [pathParam("id")],
       responses: {
         200: ok("Período eliminado"),

@@ -5,7 +5,7 @@ import { rbacMiddleware } from "../middlewares/rbac.middleware";
 import { validateBody, validateParams } from "../middlewares/validation.middleware";
 import { bulkUpsertRecordsSchema } from "../schemas/academic-record.validation";
 import { studentIdParamSchema } from "../schemas/common.validation";
-import { ADMIN_ROLES, RoleLevel } from "../types/rbac.types";
+import { RoleLevel, STAFF_ROLES } from "../types/rbac.types";
 
 const router = Router();
 
@@ -16,14 +16,14 @@ router.get("/me", rbacMiddleware(RoleLevel.ALUMNO), academicRecordsController.fi
 // Students may call this only with their own id (ownership enforced in the service).
 router.get(
   "/student/:studentId",
-  rbacMiddleware(...ADMIN_ROLES, RoleLevel.ALUMNO),
+  rbacMiddleware(...STAFF_ROLES, RoleLevel.ALUMNO),
   validateParams(studentIdParamSchema),
   academicRecordsController.findByStudent,
 );
 
 router.put(
   "/student/:studentId",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(studentIdParamSchema),
   validateBody(bulkUpsertRecordsSchema),
   academicRecordsController.bulkUpsert,

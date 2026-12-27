@@ -16,7 +16,7 @@ export interface IAvailableOffering {
     startsAt: Date;
     endsAt: Date;
   };
-  subject: { id: string; name: string; yearLevel: number };
+  subject: { id: string; name: string; yearLevel: number; isPromotable: boolean };
   teacher: { id: string; firstName: string; lastName: string } | null;
   /** Modality the engine result in `validation` refers to. */
   modality: EnrollmentModality;

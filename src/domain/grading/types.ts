@@ -18,12 +18,36 @@ export interface GradingInstitutionRules {
   allowsPromotion: boolean;
   passingGrade: number;
   promotionGrade: number | null;
+  minAttendancePercent: number;
 }
+
+export interface GradingSubjectRules {
+  isPromotable: boolean;
+}
+
+export type GradingAction = "SAVE_DRAFT" | "CLOSE";
 
 export interface GradeEntryInput {
   enrollmentId: string;
   result: GradingResult;
   grade: number | null;
+}
+
+export interface CourseworkEntryInput {
+  enrollmentId: string;
+  firstTermGrade: number | null;
+  secondTermGrade: number | null;
+  attendancePercent: number | null;
+  absent?: boolean;
+}
+
+export interface EvaluatedCourseworkResult {
+  enrollmentId: string;
+  result: GradingResult;
+  grade: number | null;
+  firstTermGrade: number | null;
+  secondTermGrade: number | null;
+  attendancePercent: number | null;
 }
 
 export interface GradeValidationError {

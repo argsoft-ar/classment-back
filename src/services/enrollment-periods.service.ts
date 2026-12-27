@@ -35,9 +35,78 @@ export const enrollmentPeriodsService = {
   },
 
   async create(dto: CreatePeriodInput) {
-    return prisma.enrollmentPeriod.create({
-      data: { ...dto, callNumber: dto.callNumber ?? null },
-      include: periodInclude,
+    const { careerIds, ...periodData } = dto;
+
+    return prisma.$transaction(async (tx) => {
+      const period = await tx.enrollmentPeriod.create({
+        data: { ...periodData, callNumber: periodData.callNumber ?? null },
+      });
+
+      let targetCareerIds: string[];
+      if (careerIds !== undefined) {
+        const uniqueCareerIds = [...new Set(careerIds)];
+        const careers = await tx.career.findMany({
+          where: { id: { in: uniqueCareerIds }, isActive: true },
+          select: { id: true },
+        });
+        if (careers.length !== uniqueCareerIds.length) {
+          throw new AppError(404, "Some careers were not found or are inactive");
+        }
+        targetCareerIds = uniqueCareerIds;
+      } else {
+        const careers = await tx.career.findMany({
+          where: { isActive: true },
+          select: { id: true },
+        });
+        targetCareerIds = careers.map((c) => c.id);
+      }
+
+      if (targetCareerIds.length > 0) {
+        const activePlans = await tx.studyPlan.findMany({
+          where: { careerId: { in: targetCareerIds }, isActive: true },
+          orderBy: { year: "desc" },
+          select: { id: true, careerId: true },
+        });
+
+        const latestPlanByCareer = new Map<string, string>();
+        for (const plan of activePlans) {
+          if (!latestPlanByCareer.has(plan.careerId)) {
+            latestPlanByCareer.set(plan.careerId, plan.id);
+          }
+        }
+
+        const planIds = [...latestPlanByCareer.values()];
+        if (planIds.length > 0) {
+          const subjects = await tx.subject.findMany({
+            where: { studyPlanId: { in: planIds }, isActive: true },
+            select: {
+              id: true,
+              defaultTeacher: { select: { id: true, role: true, status: true } },
+            },
+          });
+
+          if (subjects.length > 0) {
+            await tx.offering.createMany({
+              data: subjects.map((s) => ({
+                periodId: period.id,
+                subjectId: s.id,
+                teacherId:
+                  s.defaultTeacher &&
+                  s.defaultTeacher.role === "Docente" &&
+                  s.defaultTeacher.status !== "INACTIVE"
+                    ? s.defaultTeacher.id
+                    : null,
+              })),
+              skipDuplicates: true,
+            });
+          }
+        }
+      }
+
+      return tx.enrollmentPeriod.findUniqueOrThrow({
+        where: { id: period.id },
+        include: periodInclude,
+      });
     });
   },
 

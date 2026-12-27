@@ -16,7 +16,7 @@ export const academicRecordsPaths = {
       summary: "Avance de un alumno por materia (agrupado por año)",
       description: "Un Alumno solo puede consultar su propio legajo.",
       security: bearer,
-      "x-roles": ["SuperAdmin", "Directivo", "Alumno"],
+      "x-roles": ["SuperAdmin", "Directivo", "Preceptor", "Alumno"],
       parameters: [pathParam("studentId")],
       responses: {
         200: ok("Avance del alumno", "StudentProgress"),
@@ -30,7 +30,7 @@ export const academicRecordsPaths = {
       description:
         "Upsert por materia. `SIN_CURSAR` elimina el registro (rechazado con 409 si el alumno tiene una inscripción ACTIVA en esa materia). `EQUIVALENCIA` solo con APROBADA. regularizedAt / approvedAt se completan automáticamente.",
       security: bearer,
-      "x-roles": ["SuperAdmin", "Directivo"],
+      "x-roles": ["SuperAdmin", "Directivo", "Preceptor"],
       parameters: [pathParam("studentId")],
       requestBody: jsonBody("BulkUpsertRecordsBody"),
       responses: {

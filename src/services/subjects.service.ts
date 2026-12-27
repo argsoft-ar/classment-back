@@ -6,6 +6,13 @@ import {
 } from "../schemas/subject.validation";
 import { careersService } from "./careers.service";
 
+const defaultTeacherSelect = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+} as const;
+
 const subjectInclude = {
   studyPlan: {
     select: {
@@ -14,6 +21,7 @@ const subjectInclude = {
       career: { select: { id: true, name: true, durationYears: true } },
     },
   },
+  defaultTeacher: { select: defaultTeacherSelect },
   correlatives: {
     include: { requiredSubject: { select: { id: true, name: true, yearLevel: true } } },
   },
@@ -21,6 +29,14 @@ const subjectInclude = {
     include: { subject: { select: { id: true, name: true, yearLevel: true } } },
   },
 } as const;
+
+async function assertDefaultTeacher(teacherId: string | null | undefined): Promise<void> {
+  if (!teacherId) return;
+  const teacher = await prisma.user.findUnique({ where: { id: teacherId } });
+  if (!teacher || teacher.role !== "Docente" || teacher.status === "INACTIVE") {
+    throw new AppError(422, "defaultTeacherId must reference an active Docente");
+  }
+}
 
 function assertYearLevel(yearLevel: number, durationYears: number): void {
   if (yearLevel > durationYears) {
@@ -36,9 +52,16 @@ export const subjectsService = {
     const plan = await careersService.getActiveStudyPlan(dto.careerId);
     const career = await careersService.findById(dto.careerId);
     assertYearLevel(dto.yearLevel, career.durationYears);
+    await assertDefaultTeacher(dto.defaultTeacherId);
 
     return prisma.subject.create({
-      data: { studyPlanId: plan.id, name: dto.name, yearLevel: dto.yearLevel },
+      data: {
+        studyPlanId: plan.id,
+        name: dto.name,
+        yearLevel: dto.yearLevel,
+        ...(dto.isPromotable !== undefined && { isPromotable: dto.isPromotable }),
+        ...(dto.defaultTeacherId !== undefined && { defaultTeacherId: dto.defaultTeacherId }),
+      },
       include: subjectInclude,
     });
   },
@@ -47,6 +70,7 @@ export const subjectsService = {
     const plan = await careersService.getActiveStudyPlan(careerId);
     return prisma.subject.findMany({
       where: { studyPlanId: plan.id, isActive: true },
+      include: { defaultTeacher: { select: defaultTeacherSelect } },
       orderBy: [{ yearLevel: "asc" }, { name: "asc" }],
     });
   },
@@ -62,6 +86,9 @@ export const subjectsService = {
     if (!subject) throw new AppError(404, "Subject not found");
     if (dto.yearLevel !== undefined) {
       assertYearLevel(dto.yearLevel, subject.studyPlan.career.durationYears);
+    }
+    if (dto.defaultTeacherId !== undefined) {
+      await assertDefaultTeacher(dto.defaultTeacherId);
     }
     return prisma.subject.update({ where: { id }, data: dto, include: subjectInclude });
   },
