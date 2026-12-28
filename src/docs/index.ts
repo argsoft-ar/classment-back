@@ -31,8 +31,9 @@ Authorization: Bearer <token>
 | Rol | Descripción |
 |-----|-------------|
 | **SuperAdmin** | Todo lo del Directivo + configuración institucional y alta de Directivos. |
-| **Directivo** | Carreras, materias, correlatividades, alumnos, historial ("Día Cero"), períodos y ofertas. |
-| **Docente** | Lectura de sus ofertas asignadas y nómina de inscriptos. |
+| **Directivo** | Carreras, materias, correlatividades, preceptores, docentes, alumnos, historial ("Día Cero"), períodos y ofertas. |
+| **Preceptor** | Alumnos, consulta de docentes, historial ("Día Cero"), períodos y ofertas (sin calificación de actas). |
+| **Docente** | Lectura de sus ofertas asignadas, nómina de inscriptos y calificación de sus actas. |
 | **Alumno** | Su avance, oferta disponible (validada por el motor) e inscripciones/bajas propias. |
 
 ### Motor de correlatividades

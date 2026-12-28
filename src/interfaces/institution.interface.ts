@@ -7,6 +7,7 @@ export interface IInstitutionConfig {
   allowsPromotion: boolean;
   passingGrade: number;
   promotionGrade: number | null;
+  minAttendancePercent: number;
   validateFinalCorrelatives: boolean;
   createdAt: Date;
   updatedAt: Date;

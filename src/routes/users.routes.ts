@@ -16,7 +16,7 @@ import {
   updateUserSchema,
 } from "../schemas/user.validation";
 import { idParamSchema } from "../schemas/common.validation";
-import { ADMIN_ROLES, ALL_ROLES } from "../types/rbac.types";
+import { ALL_ROLES, STAFF_ROLES } from "../types/rbac.types";
 
 const router = Router();
 
@@ -34,35 +34,35 @@ router.patch(
 
 router.get(
   "/",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateQuery(listUsersQuerySchema),
   usersController.findAll,
 );
 
 router.post(
   "/",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateBody(createUserSchema),
   usersController.create,
 );
 
 router.post(
   "/students/import",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateBody(importStudentsSchema),
   usersController.importStudents,
 );
 
 router.get(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   usersController.findById,
 );
 
 router.patch(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   validateBody(updateUserSchema),
   usersController.update,
@@ -70,7 +70,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   usersController.deactivate,
 );

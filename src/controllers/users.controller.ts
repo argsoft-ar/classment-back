@@ -7,7 +7,10 @@ import { ListUsersQuery } from "../schemas/user.validation";
 export const usersController = {
   async findAll(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const users = await usersService.findAll(req.query as ListUsersQuery);
+      const users = await usersService.findAll(
+        req.query as ListUsersQuery,
+        requireUser(req.user),
+      );
       sendSuccess(res, users);
     } catch (err) {
       next(err);
@@ -16,7 +19,8 @@ export const usersController = {
 
   async me(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const user = await usersService.findById(requireUser(req.user).userId);
+      const actor = requireUser(req.user);
+      const user = await usersService.findById(actor.userId, actor);
       sendSuccess(res, user);
     } catch (err) {
       next(err);
@@ -34,7 +38,10 @@ export const usersController = {
 
   async findById(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const user = await usersService.findById(req.params["id"] as string);
+      const user = await usersService.findById(
+        req.params["id"] as string,
+        requireUser(req.user),
+      );
       sendSuccess(res, user);
     } catch (err) {
       next(err);

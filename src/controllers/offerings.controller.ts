@@ -81,6 +81,15 @@ export const offeringsController = {
     }
   },
 
+  async batchUpdate(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const offerings = await offeringsService.batchUpdate(req.body);
+      sendSuccess(res, offerings, "Offerings updated");
+    } catch (err) {
+      next(err);
+    }
+  },
+
   async delete(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       await offeringsService.delete(req.params["id"] as string);

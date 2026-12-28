@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { boundedDate, boundedYear, nameString } from "./common.validation";
+import { boundedDate, boundedYear, cuid, nameString } from "./common.validation";
 
 const periodBase = z
   .object({
@@ -10,6 +10,7 @@ const periodBase = z
     startsAt: boundedDate,
     endsAt: boundedDate,
     isActive: z.boolean().optional(),
+    careerIds: z.array(cuid).min(1).max(50).optional(),
   })
   .strict();
 
@@ -24,7 +25,7 @@ export const createPeriodSchema = periodBase
   });
 
 export const updatePeriodSchema = periodBase
-  .omit({ type: true })
+  .omit({ type: true, careerIds: true })
   .partial()
   .strict()
   .refine((data) => Object.keys(data).length > 0, {

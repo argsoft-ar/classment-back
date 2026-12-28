@@ -13,7 +13,7 @@ import {
   updatePeriodSchema,
 } from "../schemas/enrollment-period.validation";
 import { idParamSchema } from "../schemas/common.validation";
-import { ADMIN_ROLES, ALL_ROLES } from "../types/rbac.types";
+import { ALL_ROLES, STAFF_ROLES } from "../types/rbac.types";
 
 const router = Router();
 
@@ -23,28 +23,28 @@ router.get("/open", rbacMiddleware(...ALL_ROLES), enrollmentPeriodsController.fi
 
 router.get(
   "/",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateQuery(listPeriodsQuerySchema),
   enrollmentPeriodsController.findAll,
 );
 
 router.post(
   "/",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateBody(createPeriodSchema),
   enrollmentPeriodsController.create,
 );
 
 router.get(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   enrollmentPeriodsController.findById,
 );
 
 router.patch(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   validateBody(updatePeriodSchema),
   enrollmentPeriodsController.update,
@@ -52,7 +52,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   enrollmentPeriodsController.delete,
 );

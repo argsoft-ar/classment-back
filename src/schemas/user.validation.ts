@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { cuid, emailString, LIMITS, nameString, passwordString } from "./common.validation";
 
-export const userRoleValues = ["SuperAdmin", "Directivo", "Docente", "Alumno"] as const;
-export const creatableRoleValues = ["Directivo", "Docente", "Alumno"] as const;
+export const userRoleValues = ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"] as const;
+export const creatableRoleValues = ["Directivo", "Preceptor", "Docente", "Alumno"] as const;
 export const userStatusValues = ["INVITED", "ACTIVE", "INACTIVE"] as const;
 
 const dniString = z

@@ -16,6 +16,7 @@ const enrollmentInclude = {
           id: true,
           name: true,
           yearLevel: true,
+          isPromotable: true,
           studyPlan: {
             select: {
               code: true,

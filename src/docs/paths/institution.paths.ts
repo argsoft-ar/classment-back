@@ -6,7 +6,7 @@ export const institutionPaths = {
       tags: ["Institution"],
       summary: "Obtener la configuración de la institución",
       security: bearer,
-      "x-roles": ["SuperAdmin", "Directivo", "Docente", "Alumno"],
+      "x-roles": ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"],
       responses: {
         200: ok("Configuración de la institución", "Institution"),
         401: err("Unauthorized"),

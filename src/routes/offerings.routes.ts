@@ -8,13 +8,14 @@ import {
   validateQuery,
 } from "../middlewares/validation.middleware";
 import {
+  batchUpdateOfferingsSchema,
   createOfferingSchema,
   listOfferingsQuerySchema,
   recordOfferingGradesSchema,
   updateOfferingSchema,
 } from "../schemas/offering.validation";
 import { idParamSchema } from "../schemas/common.validation";
-import { ADMIN_ROLES, RoleLevel } from "../types/rbac.types";
+import { ADMIN_ROLES, RoleLevel, STAFF_ROLES } from "../types/rbac.types";
 
 const router = Router();
 
@@ -25,21 +26,28 @@ router.get("/available", rbacMiddleware(RoleLevel.ALUMNO), offeringsController.f
 // Docentes only receive their assigned offerings (enforced in the service).
 router.get(
   "/",
-  rbacMiddleware(...ADMIN_ROLES, RoleLevel.DOCENTE),
+  rbacMiddleware(...STAFF_ROLES, RoleLevel.DOCENTE),
   validateQuery(listOfferingsQuerySchema),
   offeringsController.findAll,
 );
 
 router.post(
   "/",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateBody(createOfferingSchema),
   offeringsController.create,
 );
 
+router.patch(
+  "/batch",
+  rbacMiddleware(...STAFF_ROLES),
+  validateBody(batchUpdateOfferingsSchema),
+  offeringsController.batchUpdate,
+);
+
 router.get(
   "/:id/enrollments",
-  rbacMiddleware(...ADMIN_ROLES, RoleLevel.DOCENTE),
+  rbacMiddleware(...STAFF_ROLES, RoleLevel.DOCENTE),
   validateParams(idParamSchema),
   offeringsController.findEnrollments,
 );
@@ -54,14 +62,14 @@ router.put(
 
 router.get(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES, RoleLevel.DOCENTE),
+  rbacMiddleware(...STAFF_ROLES, RoleLevel.DOCENTE),
   validateParams(idParamSchema),
   offeringsController.findById,
 );
 
 router.patch(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   validateBody(updateOfferingSchema),
   offeringsController.update,
@@ -69,7 +77,7 @@ router.patch(
 
 router.delete(
   "/:id",
-  rbacMiddleware(...ADMIN_ROLES),
+  rbacMiddleware(...STAFF_ROLES),
   validateParams(idParamSchema),
   offeringsController.delete,
 );

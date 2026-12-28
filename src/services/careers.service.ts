@@ -84,6 +84,7 @@ export const careersService = {
     const subjects = await prisma.subject.findMany({
       where: { studyPlanId: plan.id, isActive: true },
       include: {
+        defaultTeacher: { select: { id: true, firstName: true, lastName: true, email: true } },
         correlatives: {
           include: { requiredSubject: { select: { id: true, name: true } } },
           orderBy: [{ appliesTo: "asc" }, { createdAt: "asc" }],
@@ -104,6 +105,9 @@ export const careersService = {
         name: s.name,
         yearLevel: s.yearLevel,
         regime: s.regime,
+        isPromotable: s.isPromotable,
+        defaultTeacherId: s.defaultTeacherId,
+        defaultTeacher: s.defaultTeacher,
         isActive: s.isActive,
         correlatives: s.correlatives.map((c) => ({
           id: c.id,

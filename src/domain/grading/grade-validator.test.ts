@@ -6,12 +6,14 @@ const RULES_WITH_PROMOTION: GradingInstitutionRules = {
   allowsPromotion: true,
   passingGrade: 4,
   promotionGrade: 7,
+  minAttendancePercent: 80,
 };
 
 const RULES_NO_PROMOTION: GradingInstitutionRules = {
   allowsPromotion: false,
   passingGrade: 4,
   promotionGrade: null,
+  minAttendancePercent: 80,
 };
 
 describe("validateGradeEntry", () => {

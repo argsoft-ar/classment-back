@@ -1,6 +1,9 @@
 const id = { type: "string", example: "clxxxxxxxxxxxxxxxx" };
 const dateTime = { type: "string", format: "date-time" };
-const roleEnum = { type: "string", enum: ["SuperAdmin", "Directivo", "Docente", "Alumno"] };
+const roleEnum = {
+  type: "string",
+  enum: ["SuperAdmin", "Directivo", "Preceptor", "Docente", "Alumno"],
+};
 const statusEnum = { type: "string", enum: ["INVITED", "ACTIVE", "INACTIVE"] };
 const scopeEnum = { type: "string", enum: ["CURSADA", "FINAL"] };
 const requiredStatusEnum = { type: "string", enum: ["REGULARIZADA", "APROBADA"] };
@@ -100,6 +103,7 @@ export const componentSchemas = {
       allowsPromotion: { type: "boolean", example: false },
       passingGrade: { type: "integer", example: 4 },
       promotionGrade: { type: "integer", nullable: true, example: null },
+      minAttendancePercent: { type: "integer", example: 80 },
       validateFinalCorrelatives: { type: "boolean", example: true },
       createdAt: dateTime,
       updatedAt: dateTime,
@@ -114,6 +118,7 @@ export const componentSchemas = {
       allowsPromotion: { type: "boolean" },
       passingGrade: { type: "integer", minimum: 1, maximum: 10 },
       promotionGrade: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+      minAttendancePercent: { type: "integer", minimum: 0, maximum: 100 },
       validateFinalCorrelatives: { type: "boolean" },
     },
   },
@@ -155,7 +160,7 @@ export const componentSchemas = {
       dni: { type: "string", example: "40111222" },
       firstName: { type: "string", maxLength: 120 },
       lastName: { type: "string", maxLength: 120 },
-      role: { type: "string", enum: ["Directivo", "Docente", "Alumno"] },
+      role: { type: "string", enum: ["Directivo", "Preceptor", "Docente", "Alumno"] },
       password: { type: "string", minLength: 8, maxLength: 72, description: "Opcional: sin contraseña el usuario queda INVITED" },
       careerId: { type: "string", format: "cuid", description: "Obligatorio para Alumno" },
       cohortYear: { type: "integer", example: 2026 },
@@ -300,6 +305,18 @@ export const componentSchemas = {
       name: { type: "string", example: "Programación II" },
       yearLevel: { type: "integer", example: 2 },
       regime: { type: "string", enum: ["ANNUAL"] },
+      isPromotable: { type: "boolean" },
+      defaultTeacherId: { ...id, nullable: true },
+      defaultTeacher: {
+        type: "object",
+        nullable: true,
+        properties: {
+          id,
+          firstName: { type: "string" },
+          lastName: { type: "string" },
+          email: { type: "string" },
+        },
+      },
       isActive: { type: "boolean" },
       createdAt: dateTime,
       updatedAt: dateTime,
@@ -312,6 +329,8 @@ export const componentSchemas = {
       careerId: id,
       name: { type: "string" },
       yearLevel: { type: "integer", minimum: 1, example: 1 },
+      isPromotable: { type: "boolean" },
+      defaultTeacherId: { ...id, nullable: true },
     },
   },
   UpdateSubjectBody: {
@@ -319,6 +338,8 @@ export const componentSchemas = {
     properties: {
       name: { type: "string" },
       yearLevel: { type: "integer", minimum: 1 },
+      isPromotable: { type: "boolean" },
+      defaultTeacherId: { ...id, nullable: true },
       isActive: { type: "boolean" },
     },
   },
@@ -532,6 +553,11 @@ export const componentSchemas = {
       startsAt: dateTime,
       endsAt: dateTime,
       isActive: { type: "boolean", default: true },
+      careerIds: {
+        type: "array",
+        items: id,
+        description: "Opcional: carreras cuyas materias se abren masivamente (si se omite, todas las activas).",
+      },
     },
   },
   UpdateEnrollmentPeriodBody: {
@@ -581,6 +607,29 @@ export const componentSchemas = {
       teacherId: { ...id, nullable: true },
       examDate: { ...dateTime, nullable: true },
       maxCapacity: { type: "integer", nullable: true },
+    },
+  },
+  BatchUpdateOfferingsBody: {
+    type: "object",
+    required: ["items"],
+    additionalProperties: false,
+    properties: {
+      items: {
+        type: "array",
+        minItems: 1,
+        maxItems: 200,
+        items: {
+          type: "object",
+          required: ["id"],
+          additionalProperties: false,
+          properties: {
+            id,
+            teacherId: { ...id, nullable: true },
+            examDate: { ...dateTime, nullable: true },
+            maxCapacity: { type: "integer", minimum: 1, maximum: 10000, nullable: true },
+          },
+        },
+      },
     },
   },
   RejectionReason: {
@@ -674,13 +723,14 @@ export const componentSchemas = {
     required: ["entries"],
     additionalProperties: false,
     properties: {
+      action: { type: "string", enum: ["SAVE_DRAFT", "CLOSE"], default: "CLOSE" },
       entries: {
         type: "array",
         minItems: 1,
         maxItems: 500,
         items: {
           type: "object",
-          required: ["enrollmentId", "result"],
+          required: ["enrollmentId"],
           additionalProperties: false,
           properties: {
             enrollmentId: id,
@@ -689,6 +739,10 @@ export const componentSchemas = {
               enum: ["REGULARIZADA", "APROBADA", "DESAPROBADA", "AUSENTE"],
             },
             grade: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+            firstTermGrade: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+            secondTermGrade: { type: "integer", minimum: 1, maximum: 10, nullable: true },
+            attendancePercent: { type: "integer", minimum: 0, maximum: 100, nullable: true },
+            absent: { type: "boolean" },
           },
         },
       },
